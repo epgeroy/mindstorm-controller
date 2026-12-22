@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+launcher=$(realpath -- "$0")
+cd -- "${launcher%/*}"
+
+fail() {
+    printf 'Mindlink: %s\n' "$*" >&2
+    exit 1
+}
+
+require() {
+    command -v "$1" >/dev/null || fail "Missing $1. Install the '$2' package on Arch/Omarchy."
+}
+
+require qs quickshell
+require node nodejs
+require busctl systemd
+require bluetoothctl bluez-utils
+node --version >/dev/null || fail "Select a working Node.js installation and retry."
+for file in ui/shell.qml backend/server.mjs Makefile; do
+    [[ -f $file ]] || fail "Missing $file in $PWD. Run from a complete Mindlink checkout."
+done
+
+require make make
+require g++ gcc
+require pkg-config pkgconf
+pkg-config --exists bluez hidapi-hidraw ||
+    fail "Install bluez-libs and hidapi (including their pkg-config files)."
+make -s joyev3 || fail "Could not build joyev3. Check the compiler output above."
+[[ -x ./joyev3 ]] || fail "The bridge is not executable. Run 'chmod +x joyev3' and retry."
+
+[[ -n ${WAYLAND_DISPLAY:-}${DISPLAY:-}${QT_QPA_PLATFORM:-} ]] ||
+    fail "Start Mindlink from a graphical session, or run tools/smoke-ui.sh for a headless check."
+exec qs -p "$PWD/ui/shell.qml"
