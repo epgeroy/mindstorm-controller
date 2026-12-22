@@ -131,17 +131,18 @@ Item {
         model: 4
         Rectangle {
             required property int index
+            readonly property bool pressed: pad.rightHand && ((index === 1 && pad.input.a) || (index === 2 && pad.input.b))
             width: 19 * pad.unit
             height: width
             radius: width / 2
             x: socket.x + socket.radius + [0, 17, 0, -17][index] * pad.unit - radius
             y: pad.keysY + [-17, 0, 17, 0][index] * pad.unit - radius
-            color: "#252a33"
+            color: pressed ? "#bcff7d" : "#252a33"
             border.color: "#12161b"
             border.width: 1.4 * pad.unit
             ConsoleText {
                 anchors.centerIn: parent
-                color: pad.rightHand ? "#f3f3ed" : "#909aa6"
+                color: parent.pressed ? "#101319" : pad.rightHand ? "#f3f3ed" : "#909aa6"
                 text: pad.rightHand ? "XABY"[parent.index] : "▲"
                 rotation: pad.rightHand ? 0 : 90 * parent.index
                 font.pixelSize: Math.max(7, (pad.rightHand ? 11 : 9) * pad.unit)

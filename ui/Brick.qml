@@ -185,7 +185,7 @@ Item {
         x: 94 * brick.unit - width / 2
         y: 139 * brick.unit - height / 2
         radius: 4 * brick.unit
-        color: brick.input.button ? "#bfff8b" : "#303740"
+        color: brick.input.button || brick.input.a || brick.input.b ? "#bfff8b" : "#303740"
         border.width: 3 * brick.unit
         border.color: brick.lit ? "#bfff8b" : brick.accent
     }
@@ -199,7 +199,7 @@ Item {
             Rectangle {
                 required property int index
                 width: 10 * brick.unit
-                height: (brick.input.button ? 4 : 16) * brick.unit
+                height: (brick.input.button || brick.input.a || brick.input.b ? 4 : 16) * brick.unit
                 x: (index ? 16 : -16) * brick.unit - width / 2
                 y: -height / 2
                 radius: 2 * brick.unit

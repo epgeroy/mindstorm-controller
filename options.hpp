@@ -106,6 +106,8 @@ inline Options parse(int argc, const char *const *argv) {
         } else if (arg == "--button-port") {
             once(button);
             mapping.button = motor_port(value());
+        } else if (arg == "--invert-button") {
+            once(opts.drive.invert_button);
         } else if (arg == "--speed") {
             auto text = value();
             auto end = text.data() + text.size();
@@ -131,6 +133,8 @@ inline Options parse(int argc, const char *const *argv) {
         throw std::invalid_argument("The Joy-Con and EV3 need different Bluetooth addresses.");
     if (!opts.session && (x || y || button))
         throw std::invalid_argument("Individual motor assignments require --session.");
+    if (opts.drive.invert_button && !mapping.button)
+        throw std::invalid_argument("--invert-button needs an enabled --button-port.");
     if (x || y) {
         if (!x || !y || wheels || opts.drive.invert_left || opts.drive.invert_right)
             throw std::invalid_argument("Use both --x-port and --y-port without wheel options.");

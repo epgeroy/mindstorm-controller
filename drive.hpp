@@ -12,6 +12,7 @@
 struct Input {
     double x = 0, y = 0; // evdev convention: right and down are positive
     bool held = false, button = false;
+    bool a = false, b = false; // right Joy-Con face buttons
 };
 
 using Motors = std::array<int, 4>; // A, B, C, D
@@ -35,7 +36,7 @@ struct Mapping {
 struct Drive {
     Mapping mapping;
     int limit = 35;
-    bool invert_left = false, invert_right = false;
+    bool invert_left = false, invert_right = false, invert_button = false;
     bool ready = false;
 
     static double axis(double value) {
@@ -46,8 +47,10 @@ struct Drive {
 
     Motors update(Input input) {
         double turn = axis(input.x), forward = -axis(input.y);
-        // An assigned shoulder button is an actuator, too.
-        if (!input.held && turn == 0 && forward == 0 && !(mapping.button && input.button))
+        const bool close = input.a || input.button;
+        const bool open = input.b;
+        // Opposing commands brake, but neither counts as neutral at startup.
+        if (!input.held && turn == 0 && forward == 0 && !(mapping.button && (close || open)))
             ready = true;
         if (!ready || !input.held)
             return {};
@@ -65,8 +68,8 @@ struct Drive {
             motors[mapping.wheels[0] - 'A'] = invert_left ? -left : left;
             motors[mapping.wheels[1] - 'A'] = invert_right ? -right : right;
         }
-        if (mapping.button && input.button)
-            motors[mapping.button - 'A'] = limit;
+        if (mapping.button && close != open)
+            motors[mapping.button - 'A'] = close != invert_button ? limit : -limit;
         return motors;
     }
 };

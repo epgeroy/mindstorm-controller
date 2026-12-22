@@ -61,9 +61,9 @@ def session(root, side, options, steps)
       loop do
         line = output.gets or raise "#{side} session exited before reporting #{state}"
         row = JSON.parse(line)
-        sample = row.fetch_values('side', 'x', 'y', 'held', 'button', 'state', 'motors')
+        sample = row.fetch_values('side', 'x', 'y', 'held', 'button', 'a', 'b', 'state', 'motors')
         next if sample == previous # periodic refresh of the preceding state
-        check([side, x, y, held == 1, button == 1, state, motors], sample)
+        check([side, x, y, held == 1, button.anybits?(1), button.anybits?(2), button.anybits?(4), state, motors], sample)
         previous = sample
         break
       end
@@ -91,7 +91,7 @@ Dir.mktmpdir('joyev3-') do |root|
   device(root, 0, '2006', LEFT, 'L')
   device(root, 1, '2007', RIGHT, 'R')
 
-  # X, Y (evdev and JSON: up is -1), trigger, shoulder, state, motors A-D.
+  # X, Y (evdev and JSON: up is -1), trigger, buttons (shoulder=1, A=2, B=4), state, motors A-D.
   # Change only one axis or the key bitmap at a time, as they're polled separately.
   dry = session(root, 'right', %w[--dry-run --x-port D --y-port A --button-port C], [
     [0, 0, 1, 0, 'locked', STOP],
@@ -124,5 +124,21 @@ Dir.mktmpdir('joyev3-') do |root|
   forward = [0, 0, 0] + timed.call(2, 42) + timed.call(4, 42)
   pivot = [0, 0, 0] + timed.call(2, 42) + timed.call(4, -42)
   check([brake, forward, brake, pivot, brake], live)
+  clamp = session(root, 'right', %w[--bluetooth 00:16:53:01:02:03 --ports BC --button-port A], [
+    [0, 0, 1, 0, 'locked', STOP],
+    [0, 0, 0, 2, 'locked', STOP],
+    [0, 0, 0, 0, 'ready', STOP],
+    [0, 0, 0, 4, 'ready', STOP],
+    [0, 0, 1, 2, 'active', [42, 0, 0, 0]],
+    [0, 0, 1, 0, 'active', STOP],
+    [0, 0, 1, 4, 'active', [-42, 0, 0, 0]],
+    [0, 0, 1, 6, 'active', STOP],
+    [0, -1, 1, 6, 'active', [0, 42, 42, 0]],
+    [0, -1, 1, 4, 'active', [-42, 42, 42, 0]],
+    [0, -1, 0, 4, 'ready', STOP]
+  ])
+  stopped = [0xa3, 0, 1, 1]
+  check([brake + stopped, brake + timed.call(1, 42), brake + stopped, brake + timed.call(1, -42),
+         brake + stopped, forward + stopped, forward + timed.call(1, -42), brake + stopped], clamp)
   puts 'Session JSON, Joy-Con controls and Bluetooth motion/brakes passed.'
 end

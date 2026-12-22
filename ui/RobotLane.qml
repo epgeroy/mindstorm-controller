@@ -20,7 +20,8 @@ Rectangle {
     readonly property var session: snapshot.sessions[index]
     readonly property var joy: snapshot.devices.find(d => d.mac === route.joy)
     readonly property var ev3: snapshot.devices.find(d => d.mac === route.ev3)
-    readonly property bool rightHand: input.side ? input.side === "right" : joy ? joy.kind === "right" : index === 1
+    readonly property bool assignedRight: joy ? joy.kind === "right" : index === 1
+    readonly property bool rightHand: input.side ? input.side === "right" : assignedRight
     readonly property string trigger: rightHand ? "ZR" : "ZL"
     readonly property bool drive: route.mode === "drive"
     readonly property var ports: drive ? [route.leftPort, route.rightPort] : [route.xPort, route.yPort]
@@ -39,8 +40,14 @@ Rectangle {
     readonly property string help: {
         if (preview || connected) {
             if (!preview && session.state === "locked") return "Center stick and release buttons"
-            if (input.button) return (rightHand ? "R" : "L") + (route.buttonPort === "off"
-                ? " pressed · Not mapped" : " pressed · Port " + route.buttonPort)
+            if (input.button || input.a || input.b) {
+                if (route.buttonPort === "off") return "Choose a clamp port in Map controls"
+                if ((input.button || input.a) && input.b) return "Clamp stopped · Release both buttons"
+                if (!input.held) return "Hold " + trigger + " to run the clamp"
+                return (input.b ? "Opening" : "Closing") + " clamp · Port " + route.buttonPort
+            }
+            if (route.buttonPort !== "off" && (!preview || input.held))
+                return rightHand ? "ZR + A closes · ZR + B opens" : "ZL + L runs the clamp"
             if (input.held) return trigger + " held · Release to brake"
             if (preview) return "Trigger released · Brake"
             return "Hold " + trigger + " to drive"

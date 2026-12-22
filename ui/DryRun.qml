@@ -6,7 +6,7 @@ Rectangle {
     id: demo
     required property bool blocked
     readonly property bool playing: clock.running
-    readonly property var steps: ["Forward", "Turn", "Reverse", "Shoulder", "Brake"]
+    readonly property var steps: ["Forward", "Turn", "Reverse", "Clamp", "Brake"]
     readonly property int step: Math.floor(position)
     property real position: 0
     readonly property bool finished: position >= steps.length
@@ -20,10 +20,12 @@ Rectangle {
         position = 0
     }
     // A local, deterministic input sequence. Full-scale axes use the mapped speed limit.
-    function sample(route, index) {
+    function sample(route, index, rightHand) {
         const x = step === 1 ? (index ? -1 : 1) : 0
         const y = step === 0 ? -1 : step === 2 ? 1 : 0
-        const button = step === 3
+        const button = step === 3 && !rightHand
+        const a = step === 3 && rightHand && position < 3.5
+        const b = step === 3 && rightHand && position >= 3.5
         const motors = [0, 0, 0, 0]
         function setMotor(port, value) {
             if (port !== "off") motors["ABCD".indexOf(port)] = value * route.speed
@@ -35,8 +37,8 @@ Rectangle {
             setMotor(route.xPort, x)
             setMotor(route.yPort, -y)
         }
-        if (button) setMotor(route.buttonPort, 1)
-        return { x, y, button, held: step < 4, motors }
+        if (button || a || b) setMotor(route.buttonPort, b !== route.invertButton ? -1 : 1)
+        return { x, y, button, a, b, held: step < 4, motors }
     }
     NumberAnimation {
         id: clock

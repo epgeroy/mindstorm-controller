@@ -38,6 +38,7 @@ Item {
         draft = edit
     }
     readonly property bool tank: draft?.mode !== "direct"
+    readonly property bool rightHand: side ? side === "R" : lane === 1
     readonly property var keys: tank ? ["leftPort", "rightPort", "buttonPort"]
                                      : ["xPort", "yPort", "buttonPort"]
     readonly property string problem: {
@@ -59,7 +60,9 @@ Item {
     function save() {
         if (!draft || locked || problem)
             return
-        const edit = Object.assign({}, route, {mode: draft.mode, speed: draft.speed})
+        const edit = Object.assign({}, route, {
+            mode: draft.mode, speed: draft.speed, invertButton: draft.invertButton
+        })
         for (const key of keys)
             edit[key] = draft[key]
         send({cmd: "route", index: lane, route: edit})
@@ -143,14 +146,14 @@ Item {
                                         anchors.centerIn: parent
                                         mono: true; size: 13
                                         color: root.accent
-                                        text: mapping.index === 2 ? (root.side || "L/R")
+                                        text: mapping.index === 2 ? (root.rightHand ? "A / B" : "L")
                                             : root.tank ? ["Y + X", "Y − X"][mapping.index]
                                                         : ["X", "Y"][mapping.index]
                                     }
                                 }
                                 PanelLabel {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: mapping.index === 2 ? "Shoulder"
+                                    text: mapping.index === 2 ? "Clamp"
                                         : root.tank ? ["Left motor", "Right motor"][mapping.index]
                                                     : ["Horizontal", "Vertical"][mapping.index]
                                 }
@@ -264,8 +267,21 @@ Item {
                     }
                     PanelLabel {
                         Layout.fillWidth: true
-                        text: "Hold the trigger to run motors. Release to brake."
+                        text: root.draft?.buttonPort === "off" ? "Hold the trigger to run motors. Release to brake."
+                            : root.rightHand ? "Hold ZR: A closes, B opens. Release the button to stop."
+                            : "Hold ZL + L to run the clamp. Release L to stop."
                         size: 13
+                    }
+                    PanelButton {
+                        visible: !!root.draft && root.draft.buttonPort !== "off"
+                        text: "Reverse motor"
+                        size: 12
+                        tint: root.accent
+                        highlighted: !!root.draft?.invertButton
+                        Accessible.name: "Reverse clamp motor"
+                        Accessible.checkable: true
+                        Accessible.checked: highlighted
+                        onClicked: root.change("invertButton", !root.draft.invertButton)
                     }
                 }
             }

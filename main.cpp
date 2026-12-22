@@ -20,7 +20,7 @@ namespace fs = std::filesystem;
 constexpr auto help = R"(Usage: ./joyev3 [--dry-run | --bluetooth MAC | --usb [SERIAL]] [options]
        ./joyev3 --dual [LEFT_EV3 RIGHT_EV3] [options]
        ./joyev3 --session --device MAC (--dry-run | --bluetooth MAC)
-                (--ports BC | --x-port X --y-port Y) [--button-port P] [--speed N]
+                (--ports BC | --x-port X --y-port Y) [--button-port P] [--invert-button] [--speed N]
 
   --dual            Left Joy-Con drives the first EV3, right drives the second.
                     Use a Bluetooth MAC or usb:SERIAL for each. Omit both to dry-run.
@@ -33,7 +33,8 @@ constexpr auto help = R"(Usage: ./joyev3 [--dry-run | --bluetooth MAC | --usb [S
   --session         Stream dashboard status as newline-delimited JSON
   --x-port X        Horizontal stick motor (A-D or off, session only)
   --y-port Y        Vertical stick motor (A-D or off, session only)
-  --button-port P   L/R shoulder motor (A-D or off, session only)
+  --button-port P   Clamp motor (A-D or off): ZR+A closes, ZR+B opens; ZL+L or ZR+R closes
+  --invert-button   Reverse the clamp motor direction (session only)
   --ports BC        Left and right motor ports, in that order (default BC)
   --speed 35        Maximum motor speed, 1 to 100 (default 35)
   --invert-left     Reverse the left motor
@@ -109,7 +110,9 @@ struct JoyCon {
         if (ioctl(fd, EVIOCGKEY(sizeof keys), keys) < 0)
             throw std::runtime_error("Lost Joy-Con button input.");
         auto pressed = [&](int code) -> bool { return keys[code / 8] & (1 << (code % 8)); };
-        return {x, y, pressed(left ? BTN_TL2 : BTN_TR2), pressed(left ? BTN_TL : BTN_TR)};
+        // hid-nintendo names these by physical position, not the printed letter.
+        return {x, y, pressed(left ? BTN_TL2 : BTN_TR2), pressed(left ? BTN_TL : BTN_TR),
+                !left && pressed(BTN_EAST), !left && pressed(BTN_SOUTH)};
     }
 };
 

@@ -66,6 +66,16 @@ void test_mapping() {
     assert(button.mapping.ports() == "A");
     assert(button.update({1, -1, true}) == Motors{});
     assert((button.update({1, -1, true, true}) == Motors{35, 0, 0, 0}));
+
+    auto clamp = cli({"joyev3", "--session", "--device", "AB:12:34:56:78:EF", "--dry-run",
+                      "--ports", "BC", "--button-port", "A", "--invert-button"}).drive;
+    clamp.update({.a = true, .b = true});
+    assert(!clamp.ready);
+    clamp.update({});
+    assert((clamp.update({.held = true, .a = true}) == Motors{-35, 0, 0, 0}));
+    assert((clamp.update({.held = true, .b = true}) == Motors{35, 0, 0, 0}));
+    assert(clamp.update({.held = true, .button = true, .b = true}) == Motors{});
+    assert(clamp.update({.b = true}) == Motors{});
 }
 
 void test_cli() {
@@ -99,6 +109,7 @@ void test_cli() {
     rejects({"joyev3", "--session", "--device", mac, "--bluetooth", mac, "--ports", "BC"});
     rejects({"joyev3", "--session", "--device", mac, "--bluetooth", "00:16:53:01:02:03"});
     rejects({"joyev3", "--session", "--device", mac, "--dry-run", "--ports", "BC", "--button-port", "C"});
+    rejects({"joyev3", "--session", "--device", mac, "--dry-run", "--button-port", "off", "--invert-button"});
     rejects({"joyev3", "--session", "--device", mac, "--dry-run", "--x-port", "A", "--y-port", "A"});
     rejects({"joyev3", "--session", "--device", mac, "--dry-run", "--x-port", "A", "--y-port", "off",
              "--button-port", "A"});
@@ -144,11 +155,11 @@ void test_control() {
     live.start({}, &brick, now);
     assert(brick.writes.size() == 1 && brick.writes.back() == Motors{});
     auto locked = live.update({0, -1, true, true}, now);
-    assert(locked.json(false) == R"({"state":"locked","side":"right","x":0,"y":-1,"held":true,"button":true,"motors":[0,0,0,0]})");
+    assert(locked.json(false) == R"({"state":"locked","side":"right","x":0,"y":-1,"held":true,"button":true,"a":false,"b":false,"motors":[0,0,0,0]})");
     assert(live.update({}, now + 50ms).json(true).starts_with(R"({"state":"ready")"));
     assert(brick.writes.size() == 1);
     auto active = live.update({1, 0, true}, now + 100ms);
-    assert(active.json(true) == R"({"state":"active","side":"left","x":1,"y":0,"held":true,"button":false,"motors":[0,35,-35,0]})");
+    assert(active.json(true) == R"({"state":"active","side":"left","x":1,"y":0,"held":true,"button":false,"a":false,"b":false,"motors":[0,35,-35,0]})");
     live.update({1, 0, true}, now + 150ms);
     assert(brick.writes.size() == 3 && brick.writes[1] == active.motors && brick.writes[2] == active.motors);
     live.update({1, 0, false}, now + 200ms);

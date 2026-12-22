@@ -16,6 +16,7 @@ struct Status {
             << "\",\"side\":\"" << (left ? "left" : "right")
             << "\",\"x\":" << input.x << ",\"y\":" << input.y
             << std::boolalpha << ",\"held\":" << input.held << ",\"button\":" << input.button
+            << ",\"a\":" << input.a << ",\"b\":" << input.b
             << ",\"motors\":[" << motors[0] << ',' << motors[1] << ',' << motors[2] << ',' << motors[3]
             << "]}";
         return out.str();

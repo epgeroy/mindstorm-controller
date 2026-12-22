@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 export function defaults() {
     return {
         joy: '', ev3: '', mode: 'drive', leftPort: 'B', rightPort: 'C',
-        xPort: 'A', yPort: 'B', buttonPort: 'off', speed: 35,
+        xPort: 'A', yPort: 'B', buttonPort: 'off', invertButton: false, speed: 35,
     };
 }
 
@@ -19,7 +19,11 @@ function normalize(route) {
     if (route === null || typeof route !== 'object' || Array.isArray(route))
         throw new Error('Route settings must be a JSON object.');
     const out = defaults();
-    for (const key of Object.keys(out)) out[key] = route[key];
+    for (const key of Object.keys(out)) {
+        if (key === 'invertButton' && route[key] === undefined) continue; // Older saved routes.
+        out[key] = route[key];
+    }
+    if (typeof out.invertButton !== 'boolean') throw new Error('Invalid clamp direction.');
     if (out.joy !== '') out.joy = address(out.joy);
     if (out.ev3 !== '') out.ev3 = address(out.ev3);
     if (!['drive', 'direct'].includes(out.mode)) throw new Error('Unknown control mode.');
@@ -77,6 +81,7 @@ export function initialRoutes(devices) {
 export function sessionArgs(route) {
     const args = ['--session', '--device', route.joy, '--bluetooth', route.ev3,
         '--speed', String(route.speed), '--button-port', route.buttonPort];
+    if (route.invertButton && route.buttonPort !== 'off') args.push('--invert-button');
     if (route.mode === 'drive') return [...args, '--ports', route.leftPort + route.rightPort];
     return [...args, '--x-port', route.xPort, '--y-port', route.yPort];
 }

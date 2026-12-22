@@ -5,13 +5,14 @@ import { sessionArgs } from './routes.mjs';
 const idle = () => ({ state: 'idle', error: '' });
 
 function parseInput(line, index) {
-    const { state, side, x, y, held, button, motors } = JSON.parse(line);
+    const { state, side, x, y, held, button, a = false, b = false, motors } = JSON.parse(line);
     if (!['locked', 'ready', 'active'].includes(state) || !['left', 'right'].includes(side)
         || !Number.isFinite(x) || !Number.isFinite(y) || typeof held !== 'boolean'
-        || typeof button !== 'boolean' || !Array.isArray(motors)
+        || typeof button !== 'boolean' || typeof a !== 'boolean' || typeof b !== 'boolean'
+        || !Array.isArray(motors)
         || motors.length !== 4 || !motors.every(Number.isFinite))
         throw new Error('Invalid session data.');
-    return { type: 'input', index, state, side, x, y, held, button, motors };
+    return { type: 'input', index, state, side, x, y, held, button, a, b, motors };
 }
 
 export class Sessions {

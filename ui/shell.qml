@@ -8,10 +8,10 @@ import "Colors.js" as Colors
 
 ShellRoot {
     id: app
-    readonly property var neutral: ({ x: 0, y: 0, held: false, button: false, motors: [0, 0, 0, 0] })
+    readonly property var neutral: ({ x: 0, y: 0, held: false, button: false, a: false, b: false, motors: [0, 0, 0, 0] })
     readonly property var defaults: ({
         joy: "", ev3: "", mode: "drive", leftPort: "B", rightPort: "C",
-        xPort: "A", yPort: "B", buttonPort: "off", speed: 35
+        xPort: "A", yPort: "B", buttonPort: "off", invertButton: false, speed: 35
     })
     readonly property var idle: ({state: "idle", error: ""})
     readonly property var offline: ({
@@ -223,7 +223,7 @@ ShellRoot {
                             preview: demo.playing
                             online: app.online
                             pending: app.starting === index
-                            input: preview ? demo.sample(route, index) : app.inputs[index]
+                            input: preview ? demo.sample(route, index, assignedRight) : app.inputs[index]
                             onPair: app.openPanel("devices", index)
                             onMap: app.openPanel("mapping", index)
                             onSend: command => app.send(command)

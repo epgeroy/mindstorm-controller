@@ -25,8 +25,8 @@ cd mindstorm-controller
 
 `./mindlink` builds the `joyev3` bridge and opens the Quickshell dashboard.
 Select **Play dry run** to try it without hardware. The 10-second preview
-shows both robots moving forward, turning, reversing, testing the shoulder
-button and braking. Watch the **Motor output** bars for ports B and C.
+shows both robots moving forward, turning, reversing, testing the clamp
+and braking. Watch the **Motor output** bars for ports B and C.
 The preview sends no motor commands.
 
 ## First drive
@@ -64,7 +64,7 @@ the assignments and motor settings.
 
 <p align="center">
   <img src="docs/images/devices.png" width="54%" alt="Devices panel with example Bluetooth addresses. The left Joy-Con and first EV3 are assigned to Robot 1, the right Joy-Con and second EV3 to Robot 2.">
-  <img src="docs/images/mapping.png" width="43%" alt="Motor mapping panel with Tank drive selected, left motor B, right motor C, shoulder off and a 35% speed limit.">
+  <img src="docs/images/mapping.png" width="43%" alt="Right Joy-Con mapping: Tank drive on B and C, A/B clamp controls on EV3 port A, 35% speed limit and a Reverse motor toggle.">
 </p>
 
 ### Map controls and drive
@@ -72,8 +72,8 @@ the assignments and motor settings.
 Open **Map controls** on the robot you want to drive. For a two-wheel robot,
 keep **Tank drive**, ports **B** and **C**, and the **35%** speed limit.
 Choose **Direct** instead to control separate motors with the horizontal and
-vertical stick axes. In either mode you can assign a spare port to the
-shoulder button. Select **Save mapping**.
+vertical stick axes. In either mode, set **Clamp** to the port where the
+clamp motor is plugged in, or **Off** if there's no clamp. Select **Save mapping**.
 
 Hold the Joy-Con upright, center the stick and release all buttons. Select
 **Start** and wait for **Ready**. Test one robot at a time.
@@ -82,12 +82,21 @@ Hold the Joy-Con upright, center the stick and release all buttons. Select
 | --- | --- |
 | Drive forward or backward | Hold **ZL** (left Joy-Con) or **ZR** (right) and move the stick up or down. |
 | Turn in Tank drive | Keep the trigger held and move the stick left or right. |
-| Run the optional shoulder motor | Hold **L + ZL** or **R + ZR**. |
+| Close the clamp | Hold **ZR + A** on the right Joy-Con. |
+| Open the clamp | Hold **ZR + B** on the right Joy-Con. |
+| Stop just the clamp | Release the face button. Holding A and B together also brakes the clamp. |
 | Brake | Release **ZL** or **ZR**. |
 | End a session | Select **Stop** for one robot or **STOP ALL** (`Ctrl+.`) for both. |
 
+**First clamp test:** Center the stick so the wheels stay still. Hold the
+back trigger **ZR** and briefly tap **A**. If the jaws open, stop the robot
+and select **Map controls → Reverse motor → Save mapping**. This reverses
+only the clamp. Release the button once the jaws reach the desired position;
+Mindlink doesn't detect the end of travel. The top shoulder buttons still
+work in the closing direction (**ZR + R** or **ZL + L**).
+
 If the status stays **Locked**, let the stick return to center and release
-the trigger and shoulder button. If you see **Connect** instead of **Start**,
+the trigger and all clamp buttons. If you see **Connect** instead of **Start**,
 wake the Joy-Con and check both assignments in **Pair devices**.
 
 ### Joy-Con paired but won't connect
@@ -250,11 +259,12 @@ to test with just the Joy-Con.
 
 For direct control, specify both axis ports instead of `--ports`. In JSON,
 `x` is positive to the right and `y` is negative upward; right and up each
-produce positive speed on their assigned motors. In either mode, an optional
-`--button-port` runs at the speed limit only while **L + ZL** or **R + ZR**
-are held together. Use a different port **A–D** for each output or `off`
-to disable an axis or shoulder button. To unlock, center the stick and
-release the trigger and any mapped shoulder button.
+produce positive speed on their assigned motors. In either mode, `--button-port`
+selects the clamp output. With **ZR** held, **A** or **R** commands positive
+speed and **B** commands negative speed. On the left Joy-Con, hold **ZL + L**
+for positive speed. Add `--invert-button` to reverse the motor. Use a different
+port **A–D** for each output or `off` to disable an axis or the clamp.
+To unlock, center the stick and release the trigger and all clamp buttons.
 
 ## Development and testing
 

@@ -13,7 +13,7 @@ const devices = () => [
     device(right, 'right', true, true), device(b, 'ev3'),
     device(left, 'left', true, true), device(a, 'ev3'),
 ];
-const sample = { state: 'active', side: 'left', x: 0, y: -1, held: true, button: false, motors: [0, 35, 35, 0] };
+const sample = { state: 'active', side: 'left', x: 0, y: -1, held: true, button: false, a: false, b: false, motors: [0, 35, 35, 0] };
 
 async function setup(t, inventory = devices(), saved = null) {
     const calls = [], events = [], children = [];
@@ -82,7 +82,7 @@ test('rejects duplicate addresses, malformed commands, motor collisions and inva
     for (const edit of [
         { joy: right.toLowerCase() }, { ev3: b }, { ev3: left }, { joy: a, ev3: left },
         { joy: 'CC:00:00:00:00:02\nconnect bad' }, { speed: 0 }, { speed: 100.5 },
-        { leftPort: 'C' }, { rightPort: 'off' }, { buttonPort: 'B' },
+        { leftPort: 'C' }, { rightPort: 'off' }, { buttonPort: 'B' }, { invertButton: 'false' },
         { mode: 'direct', xPort: 'B' }, { mode: 'direct', buttonPort: 'A' },
     ]) {
         await command('route', { index: 0, route: { ...original[0], ...edit } });
@@ -122,7 +122,7 @@ test('atomic swaps stop both children and reserve old devices until close, inclu
 test('live commands use exact drive/direct arguments, publish acknowledged frames, and report failure', async t => {
     const { command, latest, children, app, bluez } = await setup(t);
     await command('route', { index: 1, route: {
-        ...latest().routes[1], mode: 'direct', speed: 21, xPort: 'off', yPort: 'D', buttonPort: 'C',
+        ...latest().routes[1], mode: 'direct', speed: 21, xPort: 'off', yPort: 'D', buttonPort: 'C', invertButton: true,
     } });
     await command('start', { index: 0 });
     await command('start', { index: 1 });
@@ -130,12 +130,15 @@ test('live commands use exact drive/direct arguments, publish acknowledged frame
     assert.deepEqual(children[0].args, ['--session', '--device', left, '--bluetooth', a, '--speed', '35',
         '--button-port', 'off', '--ports', 'BC']);
     assert.deepEqual(children[1].args, ['--session', '--device', right, '--bluetooth', b, '--speed', '21',
-        '--button-port', 'C', '--x-port', 'off', '--y-port', 'D']);
+        '--button-port', 'C', '--invert-button', '--x-port', 'off', '--y-port', 'D']);
     assert.equal(latest().sessions[0].state, 'connecting');
     assert.equal(latest('input'), undefined);
     children[0].stdout.write(JSON.stringify(sample) + '\n');
     assert.deepEqual(latest('input'), { type: 'input', index: 0, ...sample });
     assert.equal(latest().sessions[0].state, 'active');
+    const opening = { ...sample, side: 'right', y: 0, b: true, motors: [0, 0, 21, 0] };
+    children[1].stdout.write(JSON.stringify(opening) + '\n');
+    assert.deepEqual(latest('input'), { type: 'input', index: 1, ...opening });
     children[0].stderr.write('Lost EV3 reply.\n');
     children[0].emit('close', 1);
     assert.deepEqual(latest().sessions[0], { state: 'error', error: 'Lost EV3 reply.' });

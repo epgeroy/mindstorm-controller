@@ -42,8 +42,12 @@ int ioctl(int fd, unsigned long request, ...) {
         unsigned char *keys = memset(out, 0, size);
         if (trigger / 8 < (int)size && (caps || held))
             keys[trigger / 8] |= 1 << (trigger % 8);
-        if (shoulder / 8 < (int)size && (caps || button))
+        if (shoulder / 8 < (int)size && (caps || (button & 1)))
             keys[shoulder / 8] |= 1 << (shoulder % 8);
+        if (!left && BTN_EAST / 8 < (int)size && (caps || (button & 2)))
+            keys[BTN_EAST / 8] |= 1 << (BTN_EAST % 8);
+        if (!left && BTN_SOUTH / 8 < (int)size && (caps || (button & 4)))
+            keys[BTN_SOUTH / 8] |= 1 << (BTN_SOUTH % 8);
         return (int)size;
     }
     int horizontal = request == EVIOCGABS(left ? ABS_X : ABS_RX);
