@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Templates as T
+import "Colors.js" as Colors
 
 Rectangle {
     id: stage
@@ -90,7 +91,7 @@ Rectangle {
         x: stage.middle - stage.spacing - width / 2
         y: stage.centerY - height / 2
         height: stage.artSize * 0.94
-        accent: stage.accent
+        accent: Colors.joy(stage.rightHand ? "right" : "left")
         rightHand: stage.rightHand
         input: stage.input
         lit: stage.lit

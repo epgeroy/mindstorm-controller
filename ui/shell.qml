@@ -4,11 +4,10 @@ import QtQuick.Layouts
 import QtQuick.Controls.Basic
 import Quickshell
 import Quickshell.Io
+import "Colors.js" as Colors
 
 ShellRoot {
     id: app
-    readonly property color cyan: "#53ddd4"
-    readonly property color coral: "#ff7966"
     readonly property var neutral: ({ x: 0, y: 0, held: false, button: false, motors: [0, 0, 0, 0] })
     readonly property var defaults: ({
         joy: "", ev3: "", mode: "drive", leftPort: "B", rightPort: "C",
@@ -219,7 +218,7 @@ ShellRoot {
                             width: dashboard.stacked ? lanes.width : (lanes.width - lanes.spacing) / 2
                             height: dashboard.stacked ? Math.max(420, (viewport.height - lanes.spacing) / 2)
                                                       : Math.max(376, viewport.height)
-                            accent: index ? app.coral : app.cyan
+                            accent: Colors.robot(index)
                             snapshot: app.snapshot
                             preview: demo.playing
                             online: app.online
@@ -246,7 +245,6 @@ ShellRoot {
             sourceComponent: DevicePanel {
                 snapshot: app.snapshot
                 lane: app.selected
-                accent: lane ? app.coral : app.cyan
                 onSend: message => app.send(message)
                 onDismiss: app.panel = ""
             }
@@ -258,7 +256,6 @@ ShellRoot {
             sourceComponent: MappingPanel {
                 snapshot: app.snapshot
                 lane: app.selected
-                accent: lane ? app.coral : app.cyan
                 onSend: message => app.send(message)
                 onDismiss: app.panel = ""
             }

@@ -54,6 +54,10 @@ bluetoothctl power on
    The Joy-Con should show **Connected**. The EV3 can stay **Paired** until
    you select **Start**. Select **Done**.
 
+Mindlink draws **Joy-Con (R)** in blue and **Joy-Con (L)** in coral, even
+when you swap robots. If your controllers have different colors, use the
+**+** button to identify the right one and **−** for the left.
+
 For two robots, pair one brick at a time and note its address if both are
 named `EV3`. Assign the second pair to the other robot. Mindlink remembers
 the assignments and motor settings.
@@ -85,6 +89,19 @@ Hold the Joy-Con upright, center the stick and release all buttons. Select
 If the status stays **Locked**, let the stick return to center and release
 the trigger and shoulder button. If you see **Connect** instead of **Start**,
 wake the Joy-Con and check both assignments in **Pair devices**.
+
+### Joy-Con paired but won't connect
+
+Press a face button to wake the controller, then choose **Connect** next to
+its name in **Pair devices**. If it keeps disconnecting or BlueZ reports
+`br-connection-create-socket`, refresh just that controller's pairing:
+
+1. Select the trash icon beside the affected Joy-Con and confirm **Unpair**.
+2. Hold its rail **SYNC** button until the lights chase. Choose **Scan**,
+   then **Pair** beside the same Joy-Con.
+3. Check that it stays **Connected** and has the intended robot number.
+   To test input without an EV3, run `./joyev3 --joycon right --dry-run`
+   (or replace `right` with `left`). Press **Ctrl+C** when finished.
 
 ## CLI guide
 

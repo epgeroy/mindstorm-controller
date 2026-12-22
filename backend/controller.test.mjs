@@ -182,6 +182,31 @@ test('manual pair temporarily discovers an unknown address and reuses an existin
     assert.deepEqual(calls, [['trust', custom]]);
 });
 
+test('opens the Joy-Con input profile even when pairing leaves a temporary Bluetooth link', async t => {
+    const joy = device(right, 'right', false);
+    const { command, latest, bluez } = await setup(t, [joy]);
+    bluez.pair = async () => { joy.paired = joy.connected = true; };
+    let profileOpen = false;
+    bluez.connect = async () => { profileOpen = true; };
+    await command('pair', { mac: right, kind: 'right' });
+    // Once the pairing link closes, only an open profile keeps the pad connected.
+    joy.connected = profileOpen;
+    await command('refresh');
+    assert.equal(latest().devices[0].connected, true);
+});
+
+test('a failed Joy-Con reconnect offers recovery without removing the bond', async t => {
+    const { command, latest, bluez, calls } = await setup(t, [device(right, 'right')]);
+    bluez.connect = async () => {
+        throw new Error('Command failed: busctl call ...\nCall failed: br-connection-create-socket');
+    };
+    await command('connect', { mac: right, kind: 'right' });
+    assert.match(latest('notice').text, /Joy-Con \(R\).*SYNC/);
+    assert.equal(latest().devices[0].connected, false);
+    assert.equal(latest().devices[0].paired, true);
+    assert.deepEqual(calls, []);
+});
+
 test('counts existing bonds before pairing, reconnects without re-pairing, updates scan and radio state', async t => {
     const all = devices();
     all[0].connected = false;

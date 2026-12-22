@@ -165,7 +165,15 @@ export class Controller {
             if (brick) {
                 this.notice(`${device.name} is paired. Start opens the EV3 serial connection.`);
             } else {
-                if (!device.connected) await this.bluez.connect(device);
+                // Pair can leave a temporary link with Connected=true but no HID profile.
+                // Ask BlueZ to open the profile before reporting success.
+                try {
+                    await this.bluez.connect(device);
+                } catch (error) {
+                    if (!/br-connection-create-socket|AuthenticationFailed/i.test(error.message)) throw error;
+                    const side = kind === 'right' ? 'R' : 'L';
+                    throw new Error(`Joy-Con (${side}) failed to connect. Wake it and retry. If it still fails, unpair it, hold SYNC, then scan and pair again.`);
+                }
                 this.notice(`${device.name} connected.`);
             }
         } finally {

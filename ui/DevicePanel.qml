@@ -2,12 +2,13 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import "Colors.js" as Colors
 
 Item {
     id: root
     property var snapshot
     property int lane: 0
-    property color accent: lane === 0 ? "#53ddd4" : "#ff7966"
+    property color accent: Colors.robot(lane)
     signal send(var message)
     signal dismiss()
 

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import "Colors.js" as Colors
 
 Rectangle {
     id: row
@@ -16,7 +17,8 @@ Rectangle {
     readonly property bool compact: width < 555
     readonly property string label: device.name && device.name !== device.mac
         ? device.name : brick ? "EV3" : device.kind === "left" ? "Joy-Con (L)" : "Joy-Con (R)"
-    readonly property color laneColor: assigned === 0 ? "#53ddd4" : assigned === 1 ? "#ff7966" : "#a6b2bf"
+    readonly property color iconColor: !brick ? Colors.joy(device.kind)
+        : assigned < 0 ? "#a6b2bf" : Colors.robot(assigned)
     height: layout.implicitHeight + 20
     radius: 12
     color: "#131820"
@@ -32,13 +34,13 @@ Rectangle {
             Layout.fillWidth: true
             Rectangle {
                 implicitWidth: 38; implicitHeight: 43
-                color: Qt.alpha(row.laneColor, 0.09)
+                color: Qt.alpha(row.iconColor, 0.09)
                 radius: 9
                 PanelIcon {
                     anchors.centerIn: parent
                     width: 26; height: 26
                     icon: row.device.kind
-                    ink: row.laneColor
+                    ink: row.iconColor
                 }
             }
             ColumnLayout {
@@ -100,7 +102,7 @@ Rectangle {
                     Layout.preferredWidth: row.width < 340 ? 48 : 69
                     text: (row.width < 340 ? "R" : "Robot ") + (index + 1)
                     size: 13
-                    tint: index === 0 ? "#53ddd4" : "#ff7966"
+                    tint: Colors.robot(index)
                     highlighted: row.assigned === index
                     Accessible.name: row.label + " • " + text
                     onClicked: row.assign(index)
